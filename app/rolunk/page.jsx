@@ -130,8 +130,8 @@ export default function CarrierPage() {
               )}
 
               {/* GOMB */}
-              <Link
-                href="/kapcsolat"
+              <a
+                href="#jelentkezes"
                 className="mt-auto w-fit mx-auto kapcsolat-btn flex flex-row items-center gap-3 p-[10px] px-8 rounded-full border-2 border-feher text-feher text-[20px] font-bold hover:bg-[#E5FFCC] hover:text-text-alap transition-all"
               >
                 <span className="icon-slot">
@@ -143,14 +143,19 @@ export default function CarrierPage() {
                   </span>
                 </span>
                 <p>Kapcsolat</p>
-              </Link>
+              </a>
             </div>
           ))}
         </div>
       </div>
       <div className="w-[90%] mx-auto flex flex-col md:flex-row mt-[150px]">
-        <div className="w-full lg:w-1/2 flex flex-col"></div>
-        <div className="w-full lg:w-1/2 flex flex-col">
+        <div
+          id="jelentkezes"
+          className="w-full lg:w-1/2 flex flex-col mx-auto gap-[20px]"
+        >
+          <h3 className="bg-zold/50 p-[15px] rounded-[5px] text-feher text-center">
+            Jelentkezz hozzánk!
+          </h3>
           <AppForm></AppForm>
         </div>
       </div>

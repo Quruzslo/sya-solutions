@@ -97,7 +97,7 @@ export default function AppForm() {
     );
 
   return (
-    <div className="w-full md:max-w-[650px] flex flex-col mx-auto p-[10px]">
+    <div className="w-full md:max-w-[1440px] flex flex-col mx-auto p-[10px]">
       <Script
         src={`https://www.google.com/recaptcha/api.js?render=${siteKey}`}
         strategy="afterInteractive"
