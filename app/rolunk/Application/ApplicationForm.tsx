@@ -1,8 +1,33 @@
 "use client";
 import { useState, useTransition } from "react";
+import Script from "next/script";
 import { apply, type Result } from "./ApplicationActions";
 import { TextField, FileField } from "./FormFields";
 import { validate, type Errors } from "./Validation";
+
+declare global {
+  interface Window {
+    grecaptcha?: {
+      ready: (cb: () => void) => void;
+      execute: (
+        siteKey: string,
+        options: { action: string },
+      ) => Promise<string>;
+    };
+  }
+}
+
+const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY!;
+
+function getToken() {
+  return new Promise<string>((resolve, reject) => {
+    const captcha = window.grecaptcha;
+    if (!captcha) return reject(new Error("not loaded"));
+    captcha.ready(() => {
+      captcha.execute(siteKey, { action: "career_form" }).then(resolve, reject);
+    });
+  });
+}
 
 export default function AppForm() {
   const [errors, setErrors] = useState<Errors>({});
@@ -20,6 +45,16 @@ export default function AppForm() {
     if (Object.keys(found).length) return;
 
     startTransition(async () => {
+      try {
+        data.set("recaptchaToken", await getToken());
+      } catch {
+        setResult({
+          ok: false,
+          message: "A biztonsági ellenőrzés még tölt, próbáld újra.",
+        });
+        return;
+      }
+
       try {
         const res = await apply(data);
         setErrors(res.errors ?? {});
@@ -63,6 +98,10 @@ export default function AppForm() {
 
   return (
     <div className="w-full md:max-w-[650px] flex flex-col mx-auto p-[10px]">
+      <Script
+        src={`https://www.google.com/recaptcha/api.js?render=${siteKey}`}
+        strategy="afterInteractive"
+      />
       <form
         noValidate
         onSubmit={handleSubmit}
@@ -92,9 +131,35 @@ export default function AppForm() {
           error={errors.letter}
         />
 
+        <div>
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              name="adatkezeles"
+              className="mt-1 h-5 w-5 accent-zold"
+            />
+            <span>
+              Elfogadom az{" "}
+              <a
+                href="/adatvedelem"
+                target="_blank"
+                className="text-arany underline"
+              >
+                adatkezelési tájékoztatóban
+              </a>{" "}
+              foglaltakat.
+            </span>
+          </label>
+          {errors.adatkezeles && (
+            <p role="alert" className="mt-[6px] text-[14px] text-red-600">
+              {errors.adatkezeles}
+            </p>
+          )}
+        </div>
+
         <input
           type="text"
-          name="website"
+          name="fax_number"
           tabIndex={-1}
           autoComplete="off"
           aria-hidden="true"

@@ -1,7 +1,10 @@
 export const MAX_SIZE = 2 * 1024 * 1024;
 
 export type Errors = Partial<
-  Record<"name" | "email" | "telephone" | "cv" | "letter", string>
+  Record<
+    "name" | "email" | "telephone" | "cv" | "letter" | "adatkezeles",
+    string
+  >
 >;
 
 export const normalizePhone = (value: string) =>
@@ -33,7 +36,11 @@ export function validate(data: FormData): Errors {
       : "Magyar mobilszámot adj meg, pl. +36 30 123 4567.",
     cv: fileError(data.get("cv"), true),
     letter: fileError(data.get("letter"), false),
+    adatkezeles: data.get("adatkezeles")
+      ? undefined
+      : "Az adatkezelés elfogadása kötelező.",
   };
 
+  // csak a tényleges hibák maradjanak
   return Object.fromEntries(Object.entries(errors).filter(([, v]) => v));
 }
