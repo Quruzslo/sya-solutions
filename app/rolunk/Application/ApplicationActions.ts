@@ -50,8 +50,7 @@ export async function apply(data: FormData): Promise<Result> {
 
   const token = String(data.get("recaptchaToken") ?? "");
   // fax_number: honeypot, ember nem látja
-  if (!token || data.get("fax_number"))
-    return { ok: false, message: "Spam gyanús levél." };
+  if (!token) return { ok: false, message: "Spam gyanús levél." };
 
   const errors = validate(data);
   if (Object.keys(errors).length)
