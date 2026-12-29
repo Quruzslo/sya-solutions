@@ -118,8 +118,8 @@ export async function apply(data: FormData): Promise<Result> {
   try {
     const { error } = await resend.emails.send({
       from: "SYA Solutions <kapcsolat@sya-solutions.hu>",
-      // to: "kapcsolat@sya-solutions.hu",
-      to: "capitalboss75@gmail.com",
+      to: "kapcsolat@sya-solutions.hu",
+      // to: "capitalboss75@gmail.com",
       replyTo: email,
       subject: `Állásjelentkezés: ${name}`,
       html: `
