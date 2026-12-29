@@ -7,7 +7,7 @@ import { ImWink } from "react-icons/im";
 import Faq from "../../components/faq/faq";
 import Rolunk from "./Rolunk";
 import { carrierData } from "./carrierData";
-
+import AppForm from "./Application/ApplicationForm";
 export const revalidate = 3600;
 
 export default function CarrierPage() {
@@ -148,7 +148,12 @@ export default function CarrierPage() {
           ))}
         </div>
       </div>
-
+      <div className="w-[90%] mx-auto flex flex-col md:flex-row mt-[150px]">
+        <div className="w-full lg:w-1/2 flex flex-col"></div>
+        <div className="w-full lg:w-1/2 flex flex-col">
+          <AppForm></AppForm>
+        </div>
+      </div>
       <Faq slug={"karrier"}></Faq>
     </section>
   );
