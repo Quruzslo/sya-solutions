@@ -100,7 +100,7 @@ export async function apply(data: FormData): Promise<Result> {
       replyTo: email,
       subject: `Állás jelentkezés: ${name}`,
       html: `
-<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:580px;margin:0 auto;color:#1f2937;line-height:1.5;border:1px solid #e5e7eb;border-radius:8px;padding:24px;background-color:#ffffff;">
+<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:2560px;margin:0 auto;color:#1f2937;line-height:1.5;border:1px solid #e5e7eb;border-radius:8px;padding:24px;background-color:#ffffff;">
   <h2 style="margin:0 0 16px;color:#111827;font-size:18px;font-weight:600;border-bottom:2px solid #f3f4f6;padding-bottom:12px;">
     Új jelentkezés érkezett a weboldalról
   </h2>
