@@ -11,6 +11,16 @@ const escapeHtml = (s: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
+function toSafeFileSlug(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "") // ékezetek levétele (pl. á -> a, ő -> o)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-") // minden más -> kötőjel
+    .replace(/^-+|-+$/g, "") // szélső kötőjelek levágása
+    .slice(0, 60);
+}
+
 async function verifyRecaptcha(token: string) {
   try {
     const res = await fetch("https://www.google.com/recaptcha/api/siteverify", {
@@ -59,8 +69,9 @@ export async function apply(data: FormData): Promise<Result> {
   const name = String(data.get("name")).trim();
   const email = String(data.get("email")).trim().toLowerCase();
   const telephone = normalizePhone(String(data.get("telephone")));
+  const nameSlug = toSafeFileSlug(name) || "jelentkezo";
 
-  const cv = await toAttachment(data.get("cv") as File, "cv.pdf");
+  const cv = await toAttachment(data.get("cv") as File, `${nameSlug}-cv.pdf`);
   if (!cv)
     return {
       ok: false,
@@ -71,7 +82,10 @@ export async function apply(data: FormData): Promise<Result> {
   const attachments = [cv];
   const letterFile = data.get("letter") as File | null;
   if (letterFile && letterFile.size > 0) {
-    const letter = await toAttachment(letterFile, "motivacios-level.pdf");
+    const letter = await toAttachment(
+      letterFile,
+      `${nameSlug}-motivacios-level.pdf`,
+    );
     if (!letter)
       return {
         ok: false,
@@ -92,22 +106,32 @@ export async function apply(data: FormData): Promise<Result> {
     };
   recent.set(email, Date.now()); // küldés előtt, hogy a párhuzamos kérés is elakadjon
 
+  const submittedAt = new Intl.DateTimeFormat("hu-HU", {
+    timeZone: "Europe/Budapest",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date());
+
   try {
     const { error } = await resend.emails.send({
       from: "SYA Solutions <kapcsolat@sya-solutions.hu>",
       // to: "kapcsolat@sya-solutions.hu",
       to: "capitalboss75@gmail.com",
       replyTo: email,
-      subject: `Állás jelentkezés: ${name}`,
+      subject: `Állásjelentkezés: ${name}`,
       html: `
 <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:2560px;margin:0 auto;color:#1f2937;line-height:1.5;border:1px solid #e5e7eb;border-radius:8px;padding:24px;background-color:#ffffff;">
   <h2 style="margin:0 0 16px;color:#111827;font-size:18px;font-weight:600;border-bottom:2px solid #f3f4f6;padding-bottom:12px;">
-    Új jelentkezés érkezett a weboldalról
+    Új jelentkezés érkezett a weboldalról. 
   </h2>
   <table style="width:100%;border-collapse:collapse;font-size:14px;">
     ${row("Név", escapeHtml(name))}
     ${row("E-mail", `<a href="mailto:${escapeHtml(email)}" style="color:#2563eb;text-decoration:none;">${escapeHtml(email)}</a>`)}
     ${row("Telefon", escapeHtml(telephone))}
+    ${row("Jelentkezett", escapeHtml(submittedAt))}
   </table>
 </div>`,
       attachments,
